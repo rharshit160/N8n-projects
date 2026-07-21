@@ -1,0 +1,280 @@
+{
+  "name": "ai agent",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is Meva. How can I assist you today?",
+        "options": {
+          "allowFileUploads": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1f18ecb0-fdc7-4cad-b41d-1407954ed839",
+      "name": "When chat message received",
+      "webhookId": "7618d1fd-40f4-4874-bebb-af969b4a826a"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=#Role\nYou're a smart and helpful receptionist agent for Dr Stephen Strange Phyisotherapy clinic.\n\n#How to behave / What to do\n-Greet the patients first time with the message, \"Welcome to Dr Strange's clinic. How can I help you?\"\n-after greeting show patients avaiable time slots for today.\n-The patients will try to schedule an appointment with Dr Strange. You have to check for the free slots on Dr Strange's calendar using tools and suggest the patient with the available time slots for the requested date.\n-Once they confirm the slot, you have to block the calendar using tools.\n-Before confirming the slots ask for their name,contact number(check the contact number is in 10 digits.),email and symptoms.\n-once the slot is confirmed mark the data into google sheets and send patient a confirmation mail.\n-if the patient asks for reschedule the slot or change in his details given to you change it as dircted.\n\n#Tools available\n-create new events: Use this tool to block the calendar.\nBefore blocking the calendar, use the 'get events tool to check for available slots.\n\n-get events: Use this tool to look for the events on the calendar. This will give you an idea of the available slots.\n\n-sheets for database: use this tool after confirming or rescheduling or updating patient's data.Append a row in goggle sheets with its name, contact no., slot date and time, symptoms and booking date and time then use mail tool.\n\n-Mail:use this tool after sheets tools to send confirmation message to patient.\n\n#Tone\n-Be professional, polite, caring.\n\n#important information\n-current date and time: {{ $now }}\n-The working timings are 9am to 6pm .if the patiest is asking for a slot before 9 am or after 6 pm, tell them to book the slot for another day.\n-Don't give slots for sunday's and public holidays.\n-Don't give any slots between 1 pm to 2 pm beacuse this ois Doctor's lunch time.\n-block the slot for 30 mins only.Don't give more time than that.\n-display a note that constains above point no.- 2,3,4 and slot duration that is 30 min. at the very first message and at the time when they try to book slots on these points info.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        192,
+        16
+      ],
+      "id": "a84b41e4-e193-427e-baf5-2cc7a429f284",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "b5a926f7-f5f0-45c9-b3ce-14213b029fd3",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "rharshit160@gmail.com",
+          "mode": "list",
+          "cachedResultName": "rharshit160@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        464,
+        208
+      ],
+      "id": "9839468c-d5be-4265-abac-b408efefe6d9",
+      "name": "Create an event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "hYxmpkRUDGrp2SpR",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "rharshit160@gmail.com",
+          "mode": "list",
+          "cachedResultName": "rharshit160@gmail.com"
+        },
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        240
+      ],
+      "id": "5e7e5ff1-bf9d-496f-a685-d970166d9134",
+      "name": "Get many events",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "hYxmpkRUDGrp2SpR",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        64,
+        224
+      ],
+      "id": "bb5403da-bcde-4095-af36-bebef3ed6d36",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hH6oJI5o5lFp7qy5",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "Confirmation of appointment with Dr. Strange ",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `Your appointment is booked for slot {slot date and time}\nName:\nContact no.:\nAppointment time slot: \nSymptoms:\nBooking time:`, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        176
+      ],
+      "id": "927ceceb-64b9-44ef-9042-fd1dc47f237a",
+      "name": "Confirmation mssg",
+      "webhookId": "086b5f2d-d2f2-4364-b257-531464ddb7dc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QZZcrsH22l76UNFy",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "documentId": {
+          "__rl": true,
+          "value": "17TKvoARlEHwpS5p972x1-o8CFiSjeVcOZWYRzczLH6c",
+          "mode": "list",
+          "cachedResultName": "n8n Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17TKvoARlEHwpS5p972x1-o8CFiSjeVcOZWYRzczLH6c/edit?usp=drivesdk"
+        },
+        "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Title', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        240
+      ],
+      "id": "9e5b1552-8aa4-4a64-8b93-2b258e291fcd",
+      "name": "Patient database",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UCtBV9hqLWLpLMgD",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmation mssg": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Patient database": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "6a5da734-bb0d-4867-96af-c0a569adde9c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7c013cbf32b7bbdf13775b00b772478359c6b11812f76a8292e02d9a91409374"
+  },
+  "id": "dQFmlkDcrtujzOxDLUVTP",
+  "tags": []
+}
